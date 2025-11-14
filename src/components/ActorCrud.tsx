@@ -6,7 +6,7 @@ import {
   useUpdateActor, 
   useDeleteActor 
 } from '../hooks/useActors'
-import './ActorCrud.css'
+// import './ActorCrud.css'
 
 export const ActorCrud = () => {
   const { data: actors, loading, error, refetch } = useActors()
@@ -20,6 +20,9 @@ export const ActorCrud = () => {
   })
   const [editingId, setEditingId] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
+
+  // Debug logs
+  console.log('ActorCrud Debug:', { actors, loading, error })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,68 +69,104 @@ export const ActorCrud = () => {
     setShowForm(false)
   }
 
-  if (loading) return <div className="loading">Cargando actores...</div>
-  if (error) return <div className="error">Error: {error}</div>
+  if (loading) {
+    return (
+      <div style={{ background: 'white', color: 'black', padding: '20px', border: '1px solid #ccc' }}>
+        <h2>🔄 Cargando actores...</h2>
+        <p>Conectando con Supabase...</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div style={{ background: '#ffe6e6', color: 'red', padding: '20px', border: '1px solid red' }}>
+        <h2>❌ Error de conexión</h2>
+        <p><strong>Error:</strong> {error}</p>
+        <button onClick={refetch} style={{ padding: '8px 16px', background: 'red', color: 'white', border: 'none' }}>
+          Reintentar conexión
+        </button>
+      </div>
+    )
+  }
 
   return (
-    <div className="actor-crud">
-      <div className="header">
-        <h1>Gestión de Actores</h1>
+    <div style={{ background: 'white', color: 'black', padding: '20px', border: '1px solid #ccc' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h1 style={{ margin: 0 }}>🎭 Gestión de Actores</h1>
         <button 
-          className="btn btn-primary"
           onClick={() => setShowForm(true)}
           disabled={showForm}
+          style={{ 
+            padding: '10px 20px', 
+            background: showForm ? '#ccc' : '#007bff', 
+            color: 'white', 
+            border: 'none', 
+            borderRadius: '4px',
+            cursor: showForm ? 'not-allowed' : 'pointer'
+          }}
         >
-          Nuevo Actor
+          + Nuevo Actor
         </button>
       </div>
 
       {showForm && (
-        <div className="form-container">
-          <form onSubmit={handleSubmit} className="actor-form">
-            <h3>{editingId ? 'Editar Actor' : 'Nuevo Actor'}</h3>
+        <div style={{ background: '#f8f9fa', padding: '20px', marginBottom: '20px', border: '1px solid #ddd' }}>
+          <form onSubmit={handleSubmit}>
+            <h3 style={{ marginTop: 0 }}>{editingId ? 'Editar Actor' : 'Nuevo Actor'}</h3>
             
-            <div className="form-group">
-              <label htmlFor="first_name">Nombre:</label>
+            <div style={{ marginBottom: '15px' }}>
+              <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                Nombre:
+              </label>
               <input
-                id="first_name"
                 type="text"
                 value={formData.first_name}
-                onChange={(e) => setFormData(prev => ({
-                  ...prev,
-                  first_name: e.target.value
-                }))}
+                onChange={(e) => setFormData(prev => ({ ...prev, first_name: e.target.value }))}
                 required
+                style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
               />
             </div>
 
-            <div className="form-group">
-              <label htmlFor="last_name">Apellido:</label>
+            <div style={{ marginBottom: '15px' }}>
+              <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+                Apellido:
+              </label>
               <input
-                id="last_name"
                 type="text"
                 value={formData.last_name}
-                onChange={(e) => setFormData(prev => ({
-                  ...prev,
-                  last_name: e.target.value
-                }))}
+                onChange={(e) => setFormData(prev => ({ ...prev, last_name: e.target.value }))}
                 required
+                style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
               />
             </div>
 
-            <div className="form-actions">
+            <div style={{ display: 'flex', gap: '10px' }}>
               <button 
                 type="submit" 
-                className="btn btn-success"
                 disabled={createLoading || updateLoading}
+                style={{ 
+                  padding: '8px 16px', 
+                  background: '#28a745', 
+                  color: 'white', 
+                  border: 'none', 
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
               >
-                {(createLoading || updateLoading) ? 'Guardando...' : 
-                 (editingId ? 'Actualizar' : 'Crear')}
+                {(createLoading || updateLoading) ? 'Guardando...' : (editingId ? 'Actualizar' : 'Crear')}
               </button>
               <button 
                 type="button" 
-                className="btn btn-secondary"
                 onClick={resetForm}
+                style={{ 
+                  padding: '8px 16px', 
+                  background: '#6c757d', 
+                  color: 'white', 
+                  border: 'none', 
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
               >
                 Cancelar
               </button>
@@ -136,42 +175,58 @@ export const ActorCrud = () => {
         </div>
       )}
 
-      <div className="actors-list">
+      <div>
         <h2>Lista de Actores ({actors?.length || 0})</h2>
         
         {actors && actors.length === 0 ? (
-          <p className="no-data">No hay actores registrados</p>
+          <div style={{ padding: '20px', textAlign: 'center', background: '#f8f9fa', border: '1px solid #ddd' }}>
+            <p><strong>No hay actores registrados</strong></p>
+            <p>Haz clic en "Nuevo Actor" para agregar el primero.</p>
+          </div>
         ) : (
-          <div className="table-container">
-            <table className="actors-table">
-              <thead>
+          <div style={{ border: '1px solid #ddd', borderRadius: '4px', overflow: 'hidden' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead style={{ background: '#f8f9fa' }}>
                 <tr>
-                  <th>ID</th>
-                  <th>Nombre</th>
-                  <th>Apellido</th>
-                  <th>Última Actualización</th>
-                  <th>Acciones</th>
+                  <th style={{ padding: '10px', borderBottom: '1px solid #ddd', textAlign: 'left' }}>ID</th>
+                  <th style={{ padding: '10px', borderBottom: '1px solid #ddd', textAlign: 'left' }}>Nombre</th>
+                  <th style={{ padding: '10px', borderBottom: '1px solid #ddd', textAlign: 'left' }}>Apellido</th>
+                  <th style={{ padding: '10px', borderBottom: '1px solid #ddd', textAlign: 'left' }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {actors?.map((actor) => (
-                  <tr key={actor.actor_id}>
-                    <td>{actor.actor_id}</td>
-                    <td>{actor.first_name}</td>
-                    <td>{actor.last_name}</td>
-                    <td>{new Date(actor.last_update).toLocaleDateString()}</td>
-                    <td className="actions">
+                  <tr key={actor.actor_id} style={{ borderBottom: '1px solid #eee' }}>
+                    <td style={{ padding: '10px' }}>{actor.actor_id}</td>
+                    <td style={{ padding: '10px' }}>{actor.first_name}</td>
+                    <td style={{ padding: '10px' }}>{actor.last_name}</td>
+                    <td style={{ padding: '10px' }}>
                       <button
-                        className="btn btn-warning btn-sm"
                         onClick={() => handleEdit(actor)}
                         disabled={showForm}
+                        style={{ 
+                          padding: '4px 8px', 
+                          background: '#ffc107', 
+                          color: 'black', 
+                          border: 'none', 
+                          borderRadius: '3px',
+                          marginRight: '5px',
+                          cursor: 'pointer'
+                        }}
                       >
                         Editar
                       </button>
                       <button
-                        className="btn btn-danger btn-sm"
                         onClick={() => handleDelete(actor.actor_id)}
                         disabled={deleteLoading}
+                        style={{ 
+                          padding: '4px 8px', 
+                          background: '#dc3545', 
+                          color: 'white', 
+                          border: 'none', 
+                          borderRadius: '3px',
+                          cursor: 'pointer'
+                        }}
                       >
                         Eliminar
                       </button>
